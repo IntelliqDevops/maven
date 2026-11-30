@@ -1,60 +1,42 @@
-@Library('mylibrary')_
-
-
 pipeline
 {
     agent any
     stages
     {
-        stage('Download_Master')
+        stage('Download')
         {
             steps
             {
-                script
-                {
-                    cicd.gitDownload("maven")
-                }
+                git 'https://github.com/IntelliqDevops/maven.git'
             }
         }
-        stage('Build_Master')
+        stage('Build')
         {
             steps
             {
-                script
-                {
-                    cicd.buildArtifact()
-                }
+                sh 'mvn package'
             }
         }
-        stage('Deployment_Master')
+        stage('Deployment')
         {
             steps
             {
-                script
-                {
-                    cicd.deployTomcat("DeclarativePipelinewithSharedLibraries","172.31.31.19","myapp")
-                }
+                deploy adapters: [tomcat9(alternativeDeploymentContext: '', credentialsId: '58acdc4f-cf12-4133-ae96-5b8d4d34afef', path: '', url: 'http://40.67.177.255:8080')], contextPath: 'mytestapp', war: '**/*.war'
             }
         }
-        stage('Testing_Master')
+        stage('Testing')
         {
             steps
             {
-                script
-                {
-                    cicd.gitDownload("FunctionalTesting")
-                    cicd.executeSelenium("DeclarativePipelinewithSharedLibraries")
-                }
+                git 'https://github.com/IntelliqDevops/FunctionalTesting.git'
+                sh 'java -jar /var/lib/jenkins/workspace/DeclarativePipeline1/testing.jar'
             }
         }
-        stage('Delivery_Master')
+        stage('Delivery')
         {
             steps
             {
-                script
-                {
-                    cicd.deployTomcat("DeclarativePipelinewithSharedLibraries","172.31.25.180","myprodapp")
-                }
+                deploy adapters: [tomcat9(alternativeDeploymentContext: '', credentialsId: '58acdc4f-cf12-4133-ae96-5b8d4d34afef', path: '', url: 'http://20.98.130.247:8080')], contextPath: 'myprodapp', war: '**/*.war'
             }
         }
     }
