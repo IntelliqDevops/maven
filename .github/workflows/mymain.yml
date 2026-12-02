@@ -1,5 +1,5 @@
 name: Some name for the workflow
-on: workflow_dispatch   (represents it will be triggered on manual execution)
+on: workflow_dispatch
 jobs:
   first_job:
      runs-on: ubuntu-latest
